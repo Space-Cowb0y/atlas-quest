@@ -161,13 +161,17 @@ test('atlas quest v1.2 smoke', { timeout: 180000, concurrency: false }, async t 
       await cdp.eval("const h=document.querySelector('[data-hunt=\"x\"]');h.value=-1;h.dispatchEvent(new Event('change',{bubbles:true}));const h2=document.querySelector('[data-hunt=\"y\"]');h2.value=-1;h2.dispatchEvent(new Event('change',{bubbles:true}));");
       await sleep(200);
       await cdp.eval("document.querySelector('[data-hdir=\"0\"]').click()");
-      for (let i = 0; i < 60; i++) { const n = await cdp.eval('document.querySelectorAll("#detail [data-hsel]").length'); if (n > 0) break; await sleep(500); }
-      const candidates = await cdp.eval('document.querySelectorAll("#detail [data-hsel]").length');
-      assert.ok(candidates > 0, 'índices encontrados pelo DofusDB');
-      await cdp.eval('document.querySelector("#detail [data-hsel]:not([data-hsel=\\"-1\\"])").click()');
+      for (let i = 0; i < 60; i++) { const n = await cdp.eval('document.querySelectorAll("#huntPick option").length'); if (n > 1) break; await sleep(500); }
+      const candidates = await cdp.eval('document.querySelectorAll("#huntPick option").length - 1');
+      assert.ok(candidates > 0, 'índices encontrados pelo DofusDB no menu dropdown');
+      await cdp.eval('const s=document.querySelector("#huntPick");const o=[...s.options].find(o=>o.value&&o.value!=="-1");s.value=o.value;s.dispatchEvent(new Event("change",{bubbles:true}))');
       await sleep(600);
       const clue = await cdp.eval("JSON.parse(localStorage.getItem('atlas-progress-v1')).profiles[0].hunt.clue");
       assert.ok(clue && clue.name && Number.isFinite(clue.x), 'pista selecionada e persistida');
+      const pos = await cdp.eval("(()=>{const hh=JSON.parse(localStorage.getItem('atlas-progress-v1')).profiles[0].hunt;return [hh.x,hh.y]})()");
+      assert.ok(pos[0] === clue.x && pos[1] === clue.y, 'posição atualizada automaticamente para a pista');
+      const toastText = await cdp.eval("document.getElementById('toast').textContent");
+      assert.ok(toastText.includes('/travel ' + clue.x + ',' + clue.y), '/travel da pista copiado automaticamente: ' + toastText);
       await cdp.shot('06-hunt.png');
     });
   } finally {

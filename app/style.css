@@ -53,6 +53,7 @@
 .alm-bonus{font-size:12px;color:#a9c7b8;border-left:3px solid #3a6d64;padding-left:9px;margin-top:8px}
 /* Caça ao Tesouro */
 .hunt-pos{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+#huntFilter,#huntPick{width:100%;max-width:100%;margin-bottom:8px}
 .hunt-compass{display:grid;grid-template-columns:52px 52px 52px;grid-auto-rows:52px;gap:6px;justify-content:center;margin:10px 0 4px}
 .compass{font-size:20px;border-radius:10px;background:#152335}
 .compass.on{background:var(--accent);color:#211b13;border-color:var(--accent)}

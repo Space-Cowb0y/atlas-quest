@@ -157,7 +157,7 @@ function renderQuest(q){
  if(req.length||ach.length||q.criterion)html+='<section class="section"><div class="section-title"><h2>Pré-requisitos</h2></div><div class="panel">'+req.map(id=>'<div class="line"><span>'+ref('quest',id)+'</span><span class="tag '+(p.progress[id]?.done?'green':'')+'">'+(p.progress[id]?.done?'Concluída':'Pendente')+'</span></div>').join('')+ach.map(id=>'<div class="line">'+ref('achievement',id)+'<span class="tag">Conquista</span></div>').join('')+(q.criterion?'<details class="small muted"><summary>Condições brutas do jogo (podem incluir regras adicionais)</summary><code>'+esc(q.criterion)+'</code></details>':'')+'</div></section>';
  if(need.length)html+='<section class="section"><div class="section-title"><h2>Itens a preparar</h2><span class="muted">Objetivos pendentes</span></div><div class="panel">'+need.map(x=>'<div class="line"><div>'+ref('item',x.id)+'<div class="muted">'+esc(x.scope.join(' · '))+'</div></div><span class="num">'+(x.qty||'')+(x.unknown?' + ?':'')+'</span></div>').join('')+'</div></section>';
  if(a(q.start).length)html+='<section class="section"><div class="section-title"><h2>Onde começar</h2></div><div class="panel">'+q.start.map(s=>'<div class="line"><span>'+ref('npc',s.npcId)+'</span>'+coord(mapxy(s.mapId))+'</div>').join('')+'</div></section>';
- html+='<section class="section"><div class="section-title"><h2>Passo a passo</h2><span class="muted">Clique nos links e coordenadas</span></div>';
+ html+='<section class="section"><div class="section-title"><h2>Passo a passo</h2><span class="muted">Ao concluir um objetivo, o /travel do próximo é copiado</span></div>';
  if(compact){const o=all.find(o=>!st.done&&!st.objectives?.[o.id]);if(o)html+='<div class="next-objective"><div class="muted">PRÓXIMO OBJETIVO</div><div class="objective"><input type="checkbox" aria-label="Concluir próximo objetivo" data-objective="'+o.id+'"><div class="objective-main"><div class="objective-text">'+linkText(o.text)+'</div><div class="links">'+coord(o.xy||mapxy(o.mapId))+'</div></div></div></div>'}
  for(const [i,s] of q.steps.entries()){
   html+='<div class="step"><div class="step-head"><span class="step-no">'+(i+1)+'</span><strong>'+esc(s.name||'Etapa '+(i+1))+'</strong><span class="muted">'+a(s.objectives).filter(o=>st.done||st.objectives?.[o.id]).length+'/'+a(s.objectives).length+'</span></div>'+
@@ -318,7 +318,7 @@ const HDIR={6:'Norte',2:'Sul',4:'Oeste',0:'Leste'};
 function huntRef(){const p=profile();if(!p.hunt)p.hunt={x:0,y:0,direction:null,clue:null,steps:[]};return p.hunt}
 function huntDetail(){
  const h=huntRef(),clue=h.clue;
- let html=backButton()+'<section class="hero"><div class="hero-top"><span class="crumb">Caça ao Tesouro</span><span>Dados do DofusDB</span></div><h1>Caça ao Tesouro</h1><p class="muted">Informe sua posição, escolha a direção da pista e selecione o índice lido no jogo. Funciona para caças normais; a posição atualiza ao escolher a próxima direção.</p><div class="actions"><button class="secondary" data-hact="new">Nova caça</button><button class="secondary" data-hact="undo" '+(h.steps.length?'':'disabled')+'>Desfazer etapa</button><button class="secondary" data-hact="dofusdb">Abrir no DofusDB</button></div></section>';
+ let html=backButton()+'<section class="hero"><div class="hero-top"><span class="crumb">Caça ao Tesouro</span><span>Dados do DofusDB</span></div><h1>Caça ao Tesouro</h1><p class="muted">Informe sua posição, escolha a direção da pista e selecione o índice lido no jogo. O /travel é copiado e a posição atualiza automaticamente a cada pista escolhida.</p><div class="actions"><button class="secondary" data-hact="new">Nova caça</button><button class="secondary" data-hact="undo" '+(h.steps.length?'':'disabled')+'>Desfazer etapa</button><button class="secondary" data-hact="dofusdb">Abrir no DofusDB</button></div></section>';
  html+='<section class="section"><div class="section-title"><h2>Sua posição</h2><span class="muted">Mapa atual do jogo</span></div><div class="panel"><div class="hunt-pos"><span class="muted">X</span><button class="square" data-hact="pos-x-minus">−</button><input type="number" data-hunt="x" value="'+h.x+'" aria-label="Coordenada X" style="width:72px"><button class="square" data-hact="pos-x-plus">+</button><span class="muted">Y</span><button class="square" data-hact="pos-y-minus">−</button><input type="number" data-hunt="y" value="'+h.y+'" aria-label="Coordenada Y" style="width:72px"><button class="square" data-hact="pos-y-plus">+</button>'+(clue?'<button class="secondary small" data-hact="goto-clue">Usar posição da pista ['+clue.x+','+clue.y+']</button>':'')+'</div><div class="hunt-compass"><span></span><button class="compass'+(h.direction===6?' on':'')+'" data-hdir="6" '+(huntLoading?'disabled':'')+' aria-label="Buscar pista ao norte">⬆</button><span></span><button class="compass'+(h.direction===4?' on':'')+'" data-hdir="4" '+(huntLoading?'disabled':'')+' aria-label="Buscar pista ao oeste">⬅</button><div class="compass-center">'+(huntLoading?'…':h.direction!=null?HDIR[h.direction]:'Direção')+'</div><button class="compass'+(h.direction===0?' on':'')+'" data-hdir="0" '+(huntLoading?'disabled':'')+' aria-label="Buscar pista ao leste">➡</button><span></span><button class="compass'+(h.direction===2?' on':'')+'" data-hdir="2" '+(huntLoading?'disabled':'')+' aria-label="Buscar pista ao sul">⬇</button><span></span></div><p class="muted">Setas do teclado também funcionam nesta aba.</p></div></section>';
  if(clue){
   html+='<section class="section"><div class="section-title"><h2>Pista atual</h2></div><div class="panel"><div class="line"><div><strong>'+esc(clue.name)+'</strong><div class="muted">Distância da posição anterior: '+(clue.d??'?')+' mapas</div></div>'+coord([clue.x,clue.y])+'</div>'+(huntTransport?'<div class="line"><span class="muted">Transporte mais próximo</span><span>'+esc(huntTransport.name)+' ['+huntTransport.x+', '+huntTransport.y+'] · '+huntTransport.distance+' mapas</span></div>':'')+'<div class="inline"><button class="secondary small" data-hact="clear-clue">Limpar pista</button></div></div></section>';
@@ -326,7 +326,7 @@ function huntDetail(){
  const filtered=huntCandidates.filter(c=>!huntFilter||n(c.clue.name).includes(n(huntFilter)));
  html+='<section class="section"><div class="section-title"><h2>Índices na direção '+(h.direction!=null?HDIR[h.direction]:'—')+'</h2><span class="count">'+filtered.length+'</span></div>'+(huntCandidates.length?'<input id="huntFilter" placeholder="Filtrar pelo nome do índice…" value="'+esc(huntFilter)+'" aria-label="Filtrar índices">':'')+'<div class="panel">'+(
   huntLoading?'<div class="empty">Buscando pistas no DofusDB…</div>':
-  huntCandidates.length?(filtered.map(c=>c.clue.id===-1?'<div class="line"><div><strong>Perfuratroz …</strong><div class="muted">Não tem posição automática: procure até 10 mapas na direção da caça e atualize a posição manualmente.</div></div><button class="secondary small" data-hsel="-1">Marcar</button></div>':'<div class="line"><div><strong>'+esc(c.clue.name)+'</strong><div class="muted">['+c.x+', '+c.y+'] · '+c.d+' mapas</div></div><button class="secondary small" data-hsel="'+c.clue.id+'" data-hmap="'+c.id+'" data-hx="'+c.x+'" data-hy="'+c.y+'" data-hd="'+c.d+'">Selecionar</button></div>').join('')||'<div class="empty">Nenhum índice com esse filtro.</div>'):'<div class="empty">Escolha uma direção para buscar os índices possíveis a partir da sua posição.</div>')+'</div></section>';
+  huntCandidates.length?('<select id="huntPick" aria-label="Escolher índice da pista"><option value="">Escolha o índice lido no jogo…</option>'+filtered.map(c=>c.clue.id===-1?'<option value="-1">Perfuratroz … (sem posição automática)</option>':'<option value="'+c.clue.id+'">'+esc(c.clue.name)+' — ['+c.x+', '+c.y+'] · '+c.d+' mapas</option>').join('')+'</select>'+(filtered.length?'<p class="muted">Ao escolher, o /travel da pista é copiado automaticamente: basta colar no chat do jogo.</p>':'<div class="empty">Nenhum índice com esse filtro.</div>')):'<div class="empty">Escolha uma direção para buscar os índices possíveis a partir da sua posição.</div>')+'</div></section>';
  if(h.steps.length)html+='<section class="section"><div class="section-title"><h2>Etapas desta caça</h2></div><div class="panel">'+h.steps.map((s,i)=>'<div class="line"><span>'+(i+1)+'. '+esc(s.name)+'</span>'+coord([s.x,s.y])+'</div>').join('')+'</div></section>';
  return html;
 }
@@ -350,13 +350,15 @@ async function huntSearch(direction){
  huntLoading=false;huntFilter='';render(false);
  if(ok&&!huntCandidates.length)toast('Nenhum índice encontrado nessa direção');
 }
-async function huntSelect(clueId,mapId,x,y,d){
+async function huntSelect(clueId){
  const h=huntRef();
  if(clueId===-1){h.clue=null;persist();toast('Perfuratroz: procure até 10 mapas na direção e atualize a posição manualmente.');render(false);return}
- const cand=huntCandidates.find(c=>c.clue.id===clueId)||{clue:{id:clueId,name:'Índice '+clueId},id:mapId,x,y,d};
- h.clue={name:cand.clue.name,x:cand.x??+x,y:cand.y??+y,d:cand.d??+d,mapId:cand.id??+mapId};
+ const cand=huntCandidates.find(c=>c.clue.id===clueId);if(!cand)return;
+ h.clue={name:cand.clue.name,x:cand.x,y:cand.y,d:cand.d,mapId:cand.id};
  h.steps.push({name:h.clue.name,x:h.clue.x,y:h.clue.y,d:h.clue.d});
+ h.x=h.clue.x;h.y=h.clue.y;
  persist();huntTransport=null;render(false);
+ copy('/travel '+h.clue.x+','+h.clue.y);
  const t=await api('transport-from-maps',{id:h.clue.mapId,$sort:'distance',$limit:1});
  const row=t?.data?.[0];
  if(row?.hint){huntTransport={name:loc(row.hint.name),x:row.hint.x,y:row.hint.y,distance:row.distance};render(false)}
@@ -364,7 +366,7 @@ async function huntSelect(clueId,mapId,x,y,d){
 function huntAction(act){
  const h=huntRef();
  if(act==='new'){if(!confirm('Começar uma nova caça? O histórico de etapas será limpo.'))return;h.steps=[];h.clue=null;h.direction=null;h.start=null;huntCandidates=[];huntFilter='';}
- else if(act==='undo'){const last=h.steps.pop();if(last){h.clue={name:last.name,x:last.x,y:last.y,d:last.d,mapId:null};const prev=h.steps[h.steps.length-1];huntTransport=null}}
+ else if(act==='undo'){const last=h.steps.pop();if(last){h.clue={name:last.name,x:last.x,y:last.y,d:last.d,mapId:null};huntTransport=null;copy('/travel '+last.x+','+last.y)}}
  else if(act==='copy'){if(h.clue)copy('/travel '+h.clue.x+','+h.clue.y)}
  else if(act==='goto-clue'&&h.clue){h.x=h.clue.x;h.y=h.clue.y}
  else if(act==='clear-clue'){h.clue=null}
@@ -389,6 +391,7 @@ function renderDetail(keep=false){
  if($('opacity'))$('opacity').oninput=e=>{state.opacity=+e.target.value;persist();A?.window('opacity',state.opacity/100)};
  if($('importFile'))$('importFile').onchange=importProgress;
  if($('huntFilter'))$('huntFilter').oninput=e=>{huntFilter=e.target.value;renderDetail(true);const f=$('huntFilter');f.focus();f.setSelectionRange(f.value.length,f.value.length)};
+ if($('huntPick'))$('huntPick').onchange=e=>{const v=+e.target.value;if(v)huntSelect(v)};
 }
 function renderSearch(){
  let p=profile(),all=[];
@@ -411,6 +414,7 @@ function applyQuick(act,qid){
  const keepList=$('list').scrollTop;renderList();$('list').scrollTop=keepList;renderDetail(true);
  const msg={done:s.done?'Quest marcada como concluída':'Quest reaberta',active:s.active?'Acompanhando a quest':'Acompanhamento pausado',favorite:s.favorite?'Quest favoritada':'Quest desfavoritada',blocked:s.blocked?'Quest bloqueada':'Quest desbloqueada'}[act];
  toast(msg+': '+q.name);
+ if(act==='active'&&s.active)copyNextObjective(q);
 }
 function applySoul(act,mid){
  const p=profile();p.souls[mid]||={c:false,n:0};const s=p.souls[mid];
@@ -428,6 +432,7 @@ function applyPassthroughHint(){
  else if(!clickThrough&&el)el.remove();
 }
 async function copy(s){try{if(A)await A.window('copy',s);else await navigator.clipboard.writeText(s);toast('Copiado: '+s)}catch{toast('Não foi possível copiar: '+s)}}
+function copyNextObjective(q){const st=M.pQuest(profile(),q),o=M.objectiveList(q).find(o=>!st.done&&!st.objectives?.[o.id]),xy=o&&(o.xy||mapxy(o.mapId));if(xy)copy('/travel '+xy[0]+','+xy[1])}
 async function api(kind,params){const endpoint={item:'items',monster:'monsters',npc:'npcs',dungeon:'dungeons',recipe:'recipes',map:'map-positions',achievement:'achievements',quest:'quests','treasure-hunt':'treasure-hunt','transport-from-maps':'transport-from-maps','almanax':'almanax'}[kind];if(!endpoint)return {error:'Entidade não suportada'};if(A)return await A.api(endpoint,params);try{const u=new URL('https://api.dofusdb.fr/'+endpoint);Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));const r=await fetch(u,{signal:AbortSignal.timeout(18000)});return r.ok?await r.json():{error:'HTTP '+r.status}}catch(e){return {error:e.message}}}
 function normalizeRemote(r,kind){return {...r,name:loc(r.name||r.resultName),kind,id:Number(r.id||r.resultId)}}
 async function onlineSearch(){const kind=PLURAL[tab];if(!kind||!query)return; remoteLoading=true;const q=query;renderList();const safe=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');let results=await api(kind,{'$limit':50,'name.pt[$regex]':safe,'name.pt[$options]':'i'});remoteLoading=false;if(q!==query||PLURAL[tab]!==kind)return;if(results?.error){toast('Falha na consulta: '+results.error);renderList();return}remote=a(results?.data).map(r=>normalizeRemote(r,kind));for(const r of remote){catalog.meta[kind]||={};catalog.meta[kind][r.id]=r}renderList();toast(remote.length+' resultados online')}
@@ -444,7 +449,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.qact&&b.dataset.qid){applyQuick(b.dataset.qact,+b.dataset.qid);return}
  if(b.dataset.soulact&&b.dataset.mid){applySoul(b.dataset.soulact,+b.dataset.mid);return}
  if(b.dataset.hdir){huntSearch(+b.dataset.hdir);return}
- if(b.dataset.hsel){huntSelect(+b.dataset.hsel,+b.dataset.hmap||0,b.dataset.hx,b.dataset.hy,b.dataset.hd);return}
+ if(b.dataset.hsel){huntSelect(+b.dataset.hsel);return}
  if(b.dataset.hact){huntAction(b.dataset.hact);return}
  if(b.dataset.route){const id=+b.dataset.route;if(id){selected={kind:'quest',id};render(false)}return}
  if(b.dataset.open){const [k,id]=b.dataset.open.split(':');open(k,+id);return}
@@ -453,7 +458,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.tab){changeTab(b.dataset.tab);return}
  const act=b.dataset.act;if(!act)return;
  const p=profile(),q=selected?.kind==='quest'?ix.quests.get(selected.id):null,s=q?(p.progress[q.id]||{objectives:{}}):null;
- if(['done','active','favorite','blocked'].includes(act)&&q){p.progress[q.id]=s;if(act==='done')M.setDone(p,q,!s.done);else if(act==='active'){s.active=!s.active;if(s.active){s.done=false;s.blocked=false}}else if(act==='favorite')s.favorite=!s.favorite;else if(act==='blocked'){s.blocked=!s.blocked;if(s.blocked)s.done=false}persist();render(true);return}
+ if(['done','active','favorite','blocked'].includes(act)&&q){p.progress[q.id]=s;if(act==='done')M.setDone(p,q,!s.done);else if(act==='active'){s.active=!s.active;if(s.active){s.done=false;s.blocked=false}}else if(act==='favorite')s.favorite=!s.favorite;else if(act==='blocked'){s.blocked=!s.blocked;if(s.blocked)s.done=false}persist();render(true);if(act==='active'&&s.active)copyNextObjective(q);return}
  switch(act){
  case 'back':back();break;
  case 'more':limit+=150;renderList();break;
@@ -483,7 +488,7 @@ document.addEventListener('click',e=>{
  }
 });
 document.addEventListener('change',e=>{
- let input=e.target;if(input.dataset.objective&&selected?.kind==='quest'){M.setObjective(profile(),ix.quests.get(selected.id),+input.dataset.objective,input.checked);persist();render(true)}
+ let input=e.target;if(input.dataset.objective&&selected?.kind==='quest'){const q=ix.quests.get(selected.id);M.setObjective(profile(),q,+input.dataset.objective,input.checked);persist();render(true);if(input.checked)copyNextObjective(q)}
  if(input.dataset.owned){profile().owned||={};profile().owned[input.dataset.owned]=Math.max(0,Number(input.value)||0);persist();render(true)}
  if(input.dataset.almdone){const iso=input.dataset.almdone;profile().almanax[iso]=input.checked||undefined;if(!input.checked)delete profile().almanax[iso];persist();render(true)}
  if(input.id==='almIgnore'){state.almanaxIgnoreDelivered=input.checked;persist();render(true)}
