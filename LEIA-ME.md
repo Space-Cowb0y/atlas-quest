@@ -1,6 +1,18 @@
-# Atlas Quest — companheiro de Dofus 3 (v1.1)
+# Atlas Quest — companheiro de Dofus 3 (v1.2)
 
 Aplicativo desktop independente para acompanhar quests manualmente, inspirado na categoria de ferramentas de guias e overlays. Visual e código originais. Não é Duffus, DofusDB ou Ankama e não utiliza os guias editoriais desses serviços.
+
+## Novidades da v1.2
+- **Ações rápidas na lista e nos guias**: ao lado de cada quest, botões para concluir/reabrir ✓, acompanhar ▶, favoritar ★ e bloquear ⊘, sem abrir a ficha.
+- **Materiais mais inteligentes**: a lista de itens de cada guia/sequência agora considera apenas o que está pendente — quests concluídas saem da conta, objetivos já concluídos também, e há opção de incluir ou não as bloqueadas. O que você já tem ("Tenho") desconta do total a comprar.
+- **Alinhamentos Bonta e Brakmar**: novos roteiros na aba Guias com a linha principal, a sequência completa e as três ordens de cada cidade (Menalt, Jiva, Silvosse em Bonta; Djaul, Hecate, Brumário em Brakmar), na ordem real das dependências do jogo.
+- **Almanax** (nova aba): planeje as ofertas da semana inteira. Veja dia a dia o item e a quantidade (ex.: 19/12 — 2× Floco de neve), o Meridia e o bônus do dia, marque o que já entregou e copie a lista de compras da semana com o estoque descontado. Funciona offline com as 365 datas embutidas e pode ser atualizado online pelo DofusDB.
+- **Almas** (nova aba): tracker de captura no estilo Metamob. Marque quando capturar a alma de um boss ou arquimonstro, conte quantas almas você tem na mochila e acompanhe o progresso das 337 almas da Colheita eterna (Dofus Ocre) por etapa.
+- **Caça ao Tesouro** (nova aba): informe sua posição, escolha a direção e selecione o índice lido no jogo para receber as coordenadas exatas, a distância em mapas, o transporte mais próximo e o comando /travel — usando os mesmos dados da ferramenta do DofusDB, sem sair do overlay.
+- Pré-requisitos embutidos nas condições do jogo (critérios de conclusão) agora contam para bloquear e ordenar quests.
+- **Ícone na bandeja do sistema** com menu: mostrar/ocultar, modo compacto, sempre no topo, opacidade, atalhos para Almanax, Almas e Caça ao Tesouro, e Sair. O app também ganhou ícone próprio na barra de tarefas.
+- **Clique através** (Ctrl Shift T ou ⚙ > Overlay): o overlay passa a ignorar o mouse, ideal para clicar no jogo por trás; um aviso flutuante lembra o atalho para desativar.
+- **Fechar para a bandeja**: por padrão o × esconde a janela em vez de sair (desative em ⚙ > Overlay; para sair use o menu da bandeja). A última aba aberta é restaurada ao iniciar.
 
 ## Windows
 **Versão portátil**: execute o arquivo Atlas Quest 1.0.0.exe, se estiver disponível como executável único, ou extraia integralmente o ZIP Windows x64 e abra `Atlas Quest.exe`. Não execute o .exe de dentro do ZIP; as DLLs e a pasta resources precisam estar ao lado dele.
@@ -9,6 +21,7 @@ Aplicativo desktop independente para acompanhar quests manualmente, inspirado na
 - Ctrl+Shift+O: mostrar/ocultar.
 - Ctrl+Shift+M: alternar modo compacto.
 - Ctrl+Shift+P: alternar sempre no topo.
+- Ctrl+Shift+T: alternar clique através (overlay ignora o mouse).
 - Ctrl+K: focar pesquisa.
 - Clique nas coordenadas para copiar **/travel x,y**. Cole manualmente no Dofus. Coordenadas correspondem aos dados do jogo; mapas interiores/dimensões podem exigir deslocamento manual.
 - O executável não tem assinatura digital de editor. Windows pode mostrar aviso de editor desconhecido. Não desative suas proteções; avalie o arquivo/origem antes de executá-lo. O código-fonte está disponível para auditoria e build próprio.
