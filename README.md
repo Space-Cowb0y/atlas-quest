@@ -14,6 +14,7 @@ Aplicativo desktop (Electron) em português para acompanhar quests de **Dofus 3*
 - **Almanax semanal**: ofertas dos 7 dias (365 dias embutidos para uso offline), bônus e Meridia de cada dia, marcação de entregue e lista consolidada de compras da semana com desconto do estoque.
 - **Tracker de almas estilo Metamob**: 286 arquimonstruos, 57 bosses e as 337 almas da Colheita eterna (Dofus Ocre), com progresso por etapa, marcação de captura e contador de almas na mochila.
 - Perfis múltiplos (8 personagens do time em um clique), backup/importação JSON, overlay sempre no topo e modo compacto.
+- **QoL de overlay**: ícone na bandeja com menu completo (mostrar/ocultar, compacto, sempre no topo, opacidade, atalhos das ferramentas), modo clique através (Ctrl+Shift+T), fechar para a bandeja e restauração da última aba aberta.
 
 ## Desenvolvimento
 

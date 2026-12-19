@@ -110,6 +110,23 @@ test('atlas quest v1.2 smoke', { timeout: 180000, concurrency: false }, async t 
       await cdp.shot('03-alignment-bonta.png');
     });
 
+    await t.test('qol: configurações de overlay, bandeja e última aba', async () => {
+      await cdp.eval("document.querySelector('[data-tab=\"settings\"]').click()");
+      await sleep(300);
+      const text = await cdp.eval("document.querySelector('#detail').innerText");
+      assert.ok(/Clique através/.test(text), 'opção de clique através visível');
+      assert.ok(/bandeja/i.test(text), 'opção fechar para a bandeja visível');
+      await cdp.eval("[...document.querySelectorAll('[data-act]')].find(b=>b.dataset.act==='clickthrough').click()");
+      await sleep(250);
+      assert.match(await cdp.eval("[...document.querySelectorAll('[data-act]')].find(b=>b.dataset.act==='clickthrough').textContent"), /Ativado/);
+      assert.ok(await cdp.eval("!!document.getElementById('passthroughHint')"), 'aviso de clique através exibido');
+      await cdp.eval("[...document.querySelectorAll('[data-act]')].find(b=>b.dataset.act==='clickthrough').click()");
+      await sleep(200);
+      await cdp.eval("document.querySelector('[data-tab=\"souls\"]').click()");
+      await sleep(250);
+      assert.equal(await cdp.eval("JSON.parse(localStorage.getItem('atlas-progress-v1')).lastTab"), 'souls', 'última aba persistida');
+    });
+
     await t.test('tracker de almas', async () => {
       await cdp.eval("document.querySelector('[data-tab=\"souls\"]').click()");
       await sleep(400);

@@ -61,5 +61,6 @@
 .dash-tools{margin-top:20px}
 .dash-tool{margin-top:0!important}
 @media(max-width:600px){.dash-tools{grid-template-columns:1fr}}
+#passthroughHint{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#352c20;border:1px solid #66533a;color:#d9b47d;padding:6px 12px;border-radius:8px;font-size:11px;z-index:20;pointer-events:none}
 body.compact .hero{padding:11px;margin-bottom:9px}body.compact .hero-top{margin-bottom:6px}body.compact .hero h1{font-size:19px;margin-bottom:5px}body.compact .hero .actions{margin-top:8px;gap:5px}body.compact .hero .actions button{padding:6px 8px;font-size:11px}body.compact .side-progress{margin:6px 0 4px}body.compact .mobile-back{padding:5px 8px;margin-bottom:7px;font-size:12px}body.compact .section-title .muted{font-size:10px}
 body.compact .quest-node{grid-template-columns:30px 10px minmax(0,1fr);gap:7px;padding:7px}body.compact .quest-node>.tag{grid-column:3;font-size:9px;justify-self:start}body.compact .quest-tree:before{left:23px}.compact .material-line{display:block}.compact .material-amount{margin-top:8px}

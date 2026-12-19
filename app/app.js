@@ -4,7 +4,7 @@ const C=window.ATLAS_CATALOG||{quests:[],categories:[],meta:{},updated:null};
 const ALMANAX=window.ATLAS_ALMANAX||{days:{}};
 const SOULS=window.ATLAS_SOULS||{counts:{},monsters:[]};
 let catalog=C,ix=M.index(catalog),state,tab='quests',selected=null,query='',category='all',filter='all',level='all',guide='all',compact=false,pinned=true,remote=[],remoteLoading=false,remoteQuery='',limit=150,history=[],toastTimer,searchTimer;
-let matScope='active',soulFilter='arch',soulStatus='all',soulStep='all',huntCandidates=[],huntLoading=false,huntTransport=null,weekOffset=0,huntFilter='';
+let matScope='active',soulFilter='arch',soulStatus='all',soulStep='all',huntCandidates=[],huntLoading=false,huntTransport=null,weekOffset=0,huntFilter='',clickThrough=false,closeToTray=true;
 const STATUS={done:'Concluída',active:'Em andamento',blocked:'Bloqueada',locked:'Pré-requisitos / nível',ready:'Disponível'};
 const PLURAL={items:'item',monsters:'monster',dungeons:'dungeon',npcs:'npc'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -207,7 +207,7 @@ function entityDetail(kind,id){
 function settingsDetail(){
  let p=profile();return backButton()+'<section class="hero"><div class="hero-top"><span class="crumb">Atlas Quest</span><span>v1.2</span></div><h1>Configurações</h1><p class="muted">Progresso salvo localmente. Nenhum acesso ao cliente do jogo.</p></section>'+
  '<section class="section"><div class="section-title"><h2>Perfil ativo</h2></div><div class="panel"><div class="settings-row"><div>Nome</div><input id="profileName" value="'+esc(p.name)+'" maxlength="50"></div><div class="settings-row"><div>Nível <small>Usado para sugerir quests disponíveis</small></div><input id="profileLevel" type="number" min="1" max="200" value="'+p.level+'" style="width:80px"></div><div class="inline"><button class="primary" data-act="save-profile">Salvar</button><button class="danger" data-act="delete-profile">Excluir perfil</button><button data-act="team">Criar perfis do meu time</button></div></div></section>'+
- '<section class="section"><div class="section-title"><h2>Overlay</h2></div><div class="panel"><div class="settings-row"><div>Sempre no topo<small>Janela independente, sem injeção no jogo</small></div><button data-act="pin">'+(pinned?'Ativado':'Desativado')+'</button></div><div class="settings-row"><div>Modo compacto</div><button data-act="compact">'+(compact?'Expandir':'Compactar')+'</button></div><div class="settings-row"><div>Opacidade</div><input id="opacity" type="range" min="55" max="100" value="'+(state.opacity||100)+'"></div><div class="settings-row"><div>Mostrar / ocultar</div><kbd>Ctrl Shift O</kbd></div><div class="settings-row"><div>Alternar tamanho</div><kbd>Ctrl Shift M</kbd></div><div class="settings-row"><div>Alternar sempre no topo</div><kbd>Ctrl Shift P</kbd></div></div></section>'+
+ '<section class="section"><div class="section-title"><h2>Overlay</h2></div><div class="panel"><div class="settings-row"><div>Sempre no topo<small>Janela independente, sem injeção no jogo</small></div><button data-act="pin">'+(pinned?'Ativado':'Desativado')+'</button></div><div class="settings-row"><div>Modo compacto</div><button data-act="compact">'+(compact?'Expandir':'Compactar')+'</button></div><div class="settings-row"><div>Clique através<small>O overlay ignora o mouse; ideal para clicar no jogo por trás</small></div><button data-act="clickthrough">'+(clickThrough?'Ativado':'Desativado')+'</button></div><div class="settings-row"><div>Fechar para a bandeja<small>O × esconde a janela; saia pelo ícone da bandeja do sistema</small></div><button data-act="close-to-tray">'+(closeToTray?'Ativado':'Desativado')+'</button></div><div class="settings-row"><div>Opacidade</div><input id="opacity" type="range" min="55" max="100" value="'+(state.opacity||100)+'"></div><div class="settings-row"><div>Mostrar / ocultar</div><kbd>Ctrl Shift O</kbd></div><div class="settings-row"><div>Alternar tamanho</div><kbd>Ctrl Shift M</kbd></div><div class="settings-row"><div>Alternar sempre no topo</div><kbd>Ctrl Shift P</kbd></div><div class="settings-row"><div>Alternar clique através</div><kbd>Ctrl Shift T</kbd></div></div></section>'+
  '<section class="section"><div class="section-title"><h2>Dados e backup</h2></div><div class="panel"><div class="line"><span>Quests no catálogo</span><strong>'+catalog.quests.length+'</strong></div><div class="line"><span>Última coleta</span><span class="muted">'+(catalog.updated?esc(new Date(catalog.updated).toLocaleString('pt-BR')):'Desconhecida')+'</span></div><div class="inline"><button data-act="export">Exportar progresso</button><button data-act="import">Importar progresso</button><button data-act="import-catalog">Importar catálogo atualizado</button><input type="file" accept=".json" id="importFile" hidden></div><p class="muted">Execute atualizar-dados.bat no pacote de código-fonte e importe o arquivo data/catalog.json aqui. Dados externos consultados sob demanda não substituem automaticamente a base local.</p></div></section>';
 }
 function dashboard(){
@@ -421,7 +421,12 @@ function applySoul(act,mid){
 function render(keep=false){renderProfiles();if(tab==='search')renderSearch();else renderList();renderDetail(keep);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('status').textContent=catalog.quests.length.toLocaleString('pt-BR')+' quests · DofusDB · '+profile().name;$('windowStatus').textContent=pinned?'Sobreposição ativa':'Sobreposição desativada';$('pin').classList.toggle('on',pinned);$('compact').classList.toggle('on',compact)}
 function open(kind,id){if(selected)history.push({...selected});selected={kind,id:kind==='guide'?id:Number(id)};document.body.classList.add('detail-open');render(false)}
 function back(){if(history.length){selected=history.pop();render(false)}else{selected=null;document.body.classList.remove('detail-open');render(false)}}
-function changeTab(newTab){tab=newTab;selected=null;history=[];limit=150;remote=[];remoteQuery='';document.body.classList.remove('detail-open');if(['settings','materials','souls','almanax','hunt'].includes(newTab)){selected={kind:newTab,id:0};document.body.classList.add('detail-open')}render(false)}
+function changeTab(newTab){tab=newTab;state.lastTab=newTab;selected=null;history=[];limit=150;remote=[];remoteQuery='';document.body.classList.remove('detail-open');if(['settings','materials','souls','almanax','hunt'].includes(newTab)){selected={kind:newTab,id:0};document.body.classList.add('detail-open')}persist();render(false)}
+function applyPassthroughHint(){
+ let el=$('passthroughHint');
+ if(clickThrough&&!el){el=document.createElement('div');el.id='passthroughHint';el.textContent='Clique através ativo — Ctrl+Shift+T para desativar';document.body.appendChild(el)}
+ else if(!clickThrough&&el)el.remove();
+}
 async function copy(s){try{if(A)await A.window('copy',s);else await navigator.clipboard.writeText(s);toast('Copiado: '+s)}catch{toast('Não foi possível copiar: '+s)}}
 async function api(kind,params){const endpoint={item:'items',monster:'monsters',npc:'npcs',dungeon:'dungeons',recipe:'recipes',map:'map-positions',achievement:'achievements',quest:'quests','treasure-hunt':'treasure-hunt','transport-from-maps':'transport-from-maps','almanax':'almanax'}[kind];if(!endpoint)return {error:'Entidade não suportada'};if(A)return await A.api(endpoint,params);try{const u=new URL('https://api.dofusdb.fr/'+endpoint);Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));const r=await fetch(u,{signal:AbortSignal.timeout(18000)});return r.ok?await r.json():{error:'HTTP '+r.status}}catch(e){return {error:e.message}}}
 function normalizeRemote(r,kind){return {...r,name:loc(r.name||r.resultName),kind,id:Number(r.id||r.resultId)}}
@@ -470,6 +475,8 @@ document.addEventListener('click',e=>{
  case 'team':if(confirm('Criar oito perfis adicionais: Panda, Feca, Elio, Eni, Zobal, Sadida, Forjalanca e Cra?')){for(const name of ['Panda','Feca','Elio','Eni','Zobal','Sadida','Forjalanca','Cra'])if(!state.profiles.some(x=>x.name===name))state.profiles.push(mkProfile(name));persist();render(true);toast('Perfis do time criados')}break;
  case 'pin':changePin();break;
  case 'compact':changeCompact();break;
+ case 'clickthrough':clickThrough=!clickThrough;A?.window('clickthrough',clickThrough);applyPassthroughHint();render(true);break;
+ case 'close-to-tray':closeToTray=!closeToTray;A?.window('close-to-tray',closeToTray);render(true);break;
  case 'export':exportProgress();break;
  case 'import':$('importFile').click();break;
  case 'import-catalog':if(!A){toast('Disponível na versão desktop');break}A.importCatalog().then(r=>{if(r?.error)toast(r.error);else if(r?.data){catalog=r.data;ix=M.index(catalog);seedSouls();render(false);toast('Catálogo atualizado, progresso preservado')}});break;
@@ -493,7 +500,12 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 });
 A?.onMode(v=>{compact=v;document.body.classList.toggle('compact',v);render(true)});
 A?.onPinned(v=>{pinned=v;render(true)});
+A?.onClickThrough(v=>{clickThrough=!!v;applyPassthroughHint();render(true)});
+A?.onOpacity(v=>{state.opacity=Math.round(v*100);persist();if($('opacity'))$('opacity').value=state.opacity});
+A?.onOpenTab(t=>changeTab(t));
+A?.onFocusSearch(()=>{$('search').focus();$('search').select()});
 if(A)A.getCatalog().then(c=>{if(c?.quests?.length){catalog=c;ix=M.index(catalog);seedSouls();render(false)}});
-if(A)A.window('state').then(s=>{pinned=s?.pinned??true;compact=s?.compact??false;document.body.classList.toggle('compact',compact);if(state.opacity)A.window('opacity',state.opacity/100);render(true)});
+if(A)A.window('state').then(s=>{pinned=s?.pinned??true;compact=s?.compact??false;clickThrough=!!s?.clickThrough;closeToTray=s?.closeToTray!==false;document.body.classList.toggle('compact',compact);applyPassthroughHint();if(state.opacity)A.window('opacity',state.opacity/100);render(true)});
+if(state.lastTab&&state.lastTab!=='quests'&&['quests','guides','items','monsters','npcs','dungeons','materials','souls','almanax','hunt','settings'].includes(state.lastTab)){tab=state.lastTab;if(['settings','materials','souls','almanax','hunt'].includes(tab)){selected={kind:tab,id:0};document.body.classList.add('detail-open')}}
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.display='none'},true);
 render();

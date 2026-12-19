@@ -10,6 +10,9 @@ Aplicativo desktop independente para acompanhar quests manualmente, inspirado na
 - **Almas** (nova aba): tracker de captura no estilo Metamob. Marque quando capturar a alma de um boss ou arquimonstro, conte quantas almas você tem na mochila e acompanhe o progresso das 337 almas da Colheita eterna (Dofus Ocre) por etapa.
 - **Caça ao Tesouro** (nova aba): informe sua posição, escolha a direção e selecione o índice lido no jogo para receber as coordenadas exatas, a distância em mapas, o transporte mais próximo e o comando /travel — usando os mesmos dados da ferramenta do DofusDB, sem sair do overlay.
 - Pré-requisitos embutidos nas condições do jogo (critérios de conclusão) agora contam para bloquear e ordenar quests.
+- **Ícone na bandeja do sistema** com menu: mostrar/ocultar, modo compacto, sempre no topo, opacidade, atalhos para Almanax, Almas e Caça ao Tesouro, e Sair. O app também ganhou ícone próprio na barra de tarefas.
+- **Clique através** (Ctrl Shift T ou ⚙ > Overlay): o overlay passa a ignorar o mouse, ideal para clicar no jogo por trás; um aviso flutuante lembra o atalho para desativar.
+- **Fechar para a bandeja**: por padrão o × esconde a janela em vez de sair (desative em ⚙ > Overlay; para sair use o menu da bandeja). A última aba aberta é restaurada ao iniciar.
 
 ## Windows
 **Versão portátil**: execute o arquivo Atlas Quest 1.0.0.exe, se estiver disponível como executável único, ou extraia integralmente o ZIP Windows x64 e abra `Atlas Quest.exe`. Não execute o .exe de dentro do ZIP; as DLLs e a pasta resources precisam estar ao lado dele.
@@ -18,6 +21,7 @@ Aplicativo desktop independente para acompanhar quests manualmente, inspirado na
 - Ctrl+Shift+O: mostrar/ocultar.
 - Ctrl+Shift+M: alternar modo compacto.
 - Ctrl+Shift+P: alternar sempre no topo.
+- Ctrl+Shift+T: alternar clique através (overlay ignora o mouse).
 - Ctrl+K: focar pesquisa.
 - Clique nas coordenadas para copiar **/travel x,y**. Cole manualmente no Dofus. Coordenadas correspondem aos dados do jogo; mapas interiores/dimensões podem exigir deslocamento manual.
 - O executável não tem assinatura digital de editor. Windows pode mostrar aviso de editor desconhecido. Não desative suas proteções; avalie o arquivo/origem antes de executá-lo. O código-fonte está disponível para auditoria e build próprio.
