@@ -1,0 +1,32 @@
+{
+  "name": "atlas-quest",
+  "version": "1.1.0",
+  "description": "Companheiro de quests em overlay para Dofus 3",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "build:asar": "asar pack . resources-out/app.asar --exclude node_modules --exclude dist --exclude tests --exclude resources-out --exclude .git",
+    "build:win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "39.8.10",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.atlasquest.app",
+    "productName": "Atlas Quest",
+    "files": [
+      "app/**/*",
+      "data/**/*",
+      "main.cjs",
+      "preload.cjs",
+      "package.json",
+      "LEIA-ME.md"
+    ],
+    "win": {
+      "target": "portable"
+    }
+  }
+}
