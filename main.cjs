@@ -55,17 +55,18 @@ ipcMain.handle('window-action',(_,action,arg)=>{
   if(action==='state')return {compact,pinned};
   if(action==='copy')clipboard.writeText(String(arg).slice(0,1000));
 });
-const allowed=new Set(['quests','items','monsters','npcs','dungeons','recipes','map-positions','quest-categories','achievements']);
+const allowed=new Set(['quests','items','monsters','npcs','dungeons','recipes','map-positions','quest-categories','achievements','treasure-hunt','transport-from-maps','almanax']);
 ipcMain.handle('api',async(_,resource,params)=>{
   if(!allowed.has(resource)||typeof params!=='object'||!params)return null;
   const url=new URL('https://api.dofusdb.fr/'+resource);
   for(const [key,val] of Object.entries(params)){
-    if(!['id','id[$in][]','$limit','$skip','name.pt[$regex]','name.en[$regex]','name.fr[$regex]','name.pt[$options]','name.en[$options]','name.fr[$options]','$select[]','resultId'].includes(key))continue;
+    if(!['id','id[$in][]','$limit','$skip','$sort','x','y','direction','date','name.pt[$regex]','name.en[$regex]','name.fr[$regex]','name.pt[$options]','name.en[$options]','name.fr[$options]','$select[]','resultId'].includes(key))continue;
     for(const v of Array.isArray(val)?val:[val])url.searchParams.append(key,String(v).slice(0,200));
   }
   try{const r=await fetch(url,{signal:AbortSignal.timeout(18000)});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}catch(e){return {error:String(e.message)}}
 });
 ipcMain.handle('source-link',(_,kind,id)=>{if(!['item','monster','quest','npc','dungeon'].includes(kind)||!Number.isInteger(id))return; shell.openExternal('https://dofusdb.fr/pt/database/'+({item:'item',monster:'monster',quest:'quest',npc:'npc',dungeon:'dungeon'}[kind])+'/'+id)});
+ipcMain.handle('open-external',(_,url)=>{if(typeof url!=='string'||!url.startsWith('https://dofusdb.fr/'))return; shell.openExternal(url)});
 
 const catalogPath=()=>path.join(app.getPath('userData'),'catalog-update.json');
 ipcMain.handle('catalog-current',()=>{try{return JSON.parse(fs.readFileSync(catalogPath(),'utf8'))}catch{return null}});

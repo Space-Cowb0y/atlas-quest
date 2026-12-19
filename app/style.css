@@ -16,5 +16,50 @@
 .next-objective{padding:11px 12px 0;border:1px solid #3c776d;background:#152d2c;border-radius:9px;margin-bottom:10px}
 .next-objective>.muted{color:var(--teal);font-size:10px;letter-spacing:.6px;font-weight:700}
 .next-objective .objective{border:0;padding:8px 0 11px}
+/* Ações rápidas de quest */
+.quest-list-row{padding:4px 6px 4px 0;display:flex;align-items:center;gap:4px}
+.quest-main{flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;border:0;background:transparent;padding:6px;border-radius:8px}
+.quest-main:hover{background:#1b2a3d}
+.list-row.selected .quest-main{background:transparent}
+.quick-actions{display:flex;gap:2px;flex:none;opacity:.15;transition:opacity .15s}
+.quest-list-row:hover .quick-actions,.quick-actions:focus-within,.quick-actions:has(.on){opacity:1}
+.qa{width:25px;height:25px;padding:0;display:grid;place-items:center;font-size:13px;border-radius:6px;color:var(--muted);border:1px solid transparent;background:transparent}
+.qa:hover{border-color:var(--border);color:var(--text)}
+.qa.on{border-color:#4a5c72;background:#1e2c3e}
+.qa-done.on{color:var(--teal);border-color:#3a6d64}
+.qa-active.on,.qa-favorite.on{color:var(--accent);border-color:#75593c}
+.qa-blocked.on{color:var(--red);border-color:#8a4b52}
+.quest-node>.quick-actions{align-self:center}
+.check-line{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer;margin:6px 0}
+.check-line input{appearance:auto;width:15px;height:15px;accent-color:var(--teal);margin:0}
+/* Almas */
+.soul-row{padding:4px 6px}
+.qa-soul{width:auto;padding:0 8px;white-space:nowrap;font-size:12px}
+.qa-soul.on{color:var(--teal);border-color:#3a6d64;background:#18362f}
+.soul-steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.soul-step{display:flex;flex-direction:column;gap:4px;padding:9px;border:1px solid var(--border);border-radius:9px;background:#131e2a;font-size:11px;align-items:stretch;text-align:left}
+.soul-step small{color:var(--muted);font-variant-numeric:tabular-nums}
+/* Almanax */
+.almanax-row{padding:4px 6px 4px 0}
+.almanax-row.today .quest-main{box-shadow:inset 3px 0 0 var(--teal)}
+.alm-date{flex:none;width:36px;text-align:center;font-weight:800;font-size:15px;color:var(--accent);line-height:1}
+.alm-date small{display:block;font-size:10px;color:var(--muted);font-weight:400}
+.alm-card{border:1px solid var(--border);border-radius:11px;background:var(--panel);padding:13px 15px;margin:10px 0}
+.alm-card.today{border-color:#3a6d64}
+.alm-card.done{opacity:.72}
+.alm-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.alm-card-head strong{font-size:14px}
+.alm-item{display:flex;align-items:center;gap:9px;margin:4px 0}
+.alm-bonus{font-size:12px;color:#a9c7b8;border-left:3px solid #3a6d64;padding-left:9px;margin-top:8px}
+/* Caça ao Tesouro */
+.hunt-pos{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.hunt-compass{display:grid;grid-template-columns:52px 52px 52px;grid-auto-rows:52px;gap:6px;justify-content:center;margin:10px 0 4px}
+.compass{font-size:20px;border-radius:10px;background:#152335}
+.compass.on{background:var(--accent);color:#211b13;border-color:var(--accent)}
+.compass-center{display:grid;place-items:center;border:1px dashed var(--border);border-radius:10px;color:var(--muted);font-size:12px}
+.hunt-current{margin:8px 0;padding:10px 12px}
+.dash-tools{margin-top:20px}
+.dash-tool{margin-top:0!important}
+@media(max-width:600px){.dash-tools{grid-template-columns:1fr}}
 body.compact .hero{padding:11px;margin-bottom:9px}body.compact .hero-top{margin-bottom:6px}body.compact .hero h1{font-size:19px;margin-bottom:5px}body.compact .hero .actions{margin-top:8px;gap:5px}body.compact .hero .actions button{padding:6px 8px;font-size:11px}body.compact .side-progress{margin:6px 0 4px}body.compact .mobile-back{padding:5px 8px;margin-bottom:7px;font-size:12px}body.compact .section-title .muted{font-size:10px}
 body.compact .quest-node{grid-template-columns:30px 10px minmax(0,1fr);gap:7px;padding:7px}body.compact .quest-node>.tag{grid-column:3;font-size:9px;justify-self:start}body.compact .quest-tree:before{left:23px}.compact .material-line{display:block}.compact .material-amount{margin-top:8px}

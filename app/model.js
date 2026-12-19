@@ -26,9 +26,11 @@
   }
   const objectiveList=q=>q.steps.flatMap(s=>arr(s.objectives));
   const pQuest=(p,q)=>p.progress[String(q.id)]||{done:false,active:false,blocked:false,favorite:false,objectives:{},notes:''};
+  const critQuestIds=q=>Array.from(String(q?.criterion||'').matchAll(/QF[=>]\s*(\d+)/gi),m=>+m[1]).filter(num);
+  const allPrereqs=q=>[...new Set([...arr(q?.need?.quests),...critQuestIds(q)])];
   function status(p,q,ix){
     const s=pQuest(p,q);if(s.done)return 'done';if(s.blocked)return 'blocked';if(s.active||Object.values(s.objectives||{}).some(Boolean))return 'active';
-    if(q.level>p.level||arr(q.need?.quests).some(id=>!p.progress[String(id)]?.done))return 'locked';
+    if(q.level>p.level||allPrereqs(q).some(id=>!p.progress[String(id)]?.done))return 'locked';
     return 'ready';
   }
   function completed(p,q){return pQuest(p,q).done?objectiveList(q).length:objectiveList(q).filter(o=>pQuest(p,q).objectives?.[o.id]).length}
@@ -57,13 +59,16 @@
   function setDone(p,q,value){const s=p.progress[q.id]||{objectives:{}};s.objectives=Object.fromEntries(objectiveList(q).map(o=>[o.id,!!value]));s.done=!!value;s.active=!value;s.blocked=false;p.progress[q.id]=s}
   function plan(ids,ix,p){
     const sorted=[],seen=new Set(),visiting=new Set(),missing=new Set(),cycles=new Set();
-    const visit=id=>{if(seen.has(id))return;if(visiting.has(id)){cycles.add(id);return;}const q=ix.quests.get(id);if(!q){missing.add(id);return;}visiting.add(id);for(const pre of arr(q.need?.quests))visit(pre);visiting.delete(id);seen.add(id);sorted.push(q)};
+    const visit=id=>{if(seen.has(id))return;if(visiting.has(id)){cycles.add(id);return;}const q=ix.quests.get(id);if(!q){missing.add(id);return;}visiting.add(id);for(const pre of allPrereqs(q))visit(pre);visiting.delete(id);seen.add(id);sorted.push(q)};
     for(const id of ids)visit(id);return {sorted,missing:[...missing],cycles:[...cycles]};
+  }
+  function pendingQuests(qs,p,includeBlocked=false){
+    return arr(qs).filter(q=>{const s=pQuest(p,q);if(s.done)return false;if(s.blocked&&!includeBlocked)return false;return true});
   }
   function materials(qs,p){
     const r=new Map();
     for(const q of qs)for(const v of required(q,p)){let x=r.get(v.id)||{id:v.id,qty:0,unknown:false,quests:[],scope:[]};x.qty+=v.qty;x.unknown||=v.unknown;x.quests.push(q.id);for(const scope of arr(v.scope))if(!x.scope.includes(scope))x.scope.push(scope);r.set(v.id,x)}
     return [...r.values()];
   }
-  return {arr,num,norm,loc,types,refs,index,objectiveList,pQuest,status,completed,required,setObjective,setDone,plan,materials};
+  return {arr,num,norm,loc,types,refs,index,objectiveList,pQuest,critQuestIds,allPrereqs,status,completed,required,setObjective,setDone,plan,pendingQuests,materials};
 });
